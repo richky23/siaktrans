@@ -258,23 +258,9 @@
             });
         }
 // --- SUPABASE AUTHENTICATION REGISTRATION ---
-// ... kode grafik Chart.js atau kode di atasnya ...
-} // Batas akhir dari fungsi atau chart sebelumnya
+} // Batas akhir dari fungsi atau chart sebelumnya (Baris 261 Anda)
 
-// === LETAKKAN FUNGSI DAFTAR ANDA DI SINI ===
-async function handleSignup() {
-    const email = document.getElementById('auth-email').value;
-    const password = document.getElementById('auth-password').value;
-    const { user, error } = await supabase.auth.signUp({ email, password });
-    if (error) alert(error.message);
-    else alert('Cek email Anda untuk konfirmasi!');
-}
-
-// Pastikan kode window.onload ini tetap berada di paling bawah sebelum tutup script
-window.onload = () => showSection('home');
-</script>
-</body>
-</html>
+// --- SUPABASE AUTHENTICATION REGISTRATION ---
 document.getElementById('auth-form').addEventListener('submit', async (e) => {
   e.preventDefault();
 
@@ -283,25 +269,23 @@ document.getElementById('auth-form').addEventListener('submit', async (e) => {
   const password = document.getElementById('auth-password').value;
   const carType = document.getElementById('auth-car').value;
 
-  // Jika dalam mode login, batalkan eksekusi fungsi ini (atau tambahkan logika login Anda sendiri)
+  // Jika dalam mode login, batalkan eksekusi fungsi ini
   if (authMode === 'login') {
     alert('Logika masuk (login) belum diimplementasikan.');
     return;
   }
 
-  // Validasi sederhana sebelum mengirim ke Supabase
   if (!email || !password) {
     alert('Email dan Password wajib diisi!');
     return;
   }
 
   try {
-    // 1. Daftarkan user ke Supabase Auth
+    // Daftarkan user ke Supabase Auth
     const { data: authData, error: authError } = await supabase.auth.signUp({
       email: email,
       password: password,
       options: {
-        // Menyimpan data tambahan (Metadata) seperti nama dan role
         data: {
           full_name: name,
           role: userRole // 'customer' atau 'driver'
@@ -311,34 +295,33 @@ document.getElementById('auth-form').addEventListener('submit', async (e) => {
 
     if (authError) throw authError;
 
-    // 2. Tambahan: Jika pendaftaran berhasil dan user adalah Mitra Driver,
-    // Anda bisa menyimpan data kendaraannya ke tabel profil/driver kustom Anda di database
+    // Jika user adalah Mitra Driver, simpan ke tabel profil tambahan
     if (userRole === 'driver' && authData.user) {
       const { error: dbError } = await supabase
-        .from('drivers_profile') // Ganti dengan nama tabel profil driver Anda di Supabase
+        .from('drivers_profile') 
         .insert([
           { 
             id: authData.user.id, 
             full_name: name, 
             car_type: carType,
-            status: 'pending_verification' // Menunggu verifikasi manual sesuai catatan di HTML Anda
+            status: 'pending_verification'
           }
         ]);
 
       if (dbError) throw dbError;
     }
 
-    alert('Pendaftaran berhasil! Silakan cek email Anda untuk konfirmasi (jika fitur email konfirmasi Supabase aktif).');
-    
-    // Kembalikan form ke mode login setelah sukses
+    alert('Pendaftaran berhasil! Silakan cek email Anda untuk konfirmasi.');
     toggleAuthMode('login');
     
   } catch (error) {
-    console.error('Error saat mendaftar:', error.message);
-    alert('Gagal mendaftar: ' + error.message);
+    console.error('Error:', error.message);
+    alert('Gagal mdaftar: ' + error.message);
   }
 });
-        window.onload = () => showSection('home');
-    </script>
+
+// Pastikan window.onload berada di dalam tag <script> sebelum ditutup
+window.onload = () => showSection('home');
+</script>
 </body>
 </html>
