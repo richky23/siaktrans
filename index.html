@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SiakTrans - Portal Travel & Rental Siak</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Supabase Library -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #fcfcfd; }
+        .chart-container { position: relative; width: 100%; max-width: 600px; margin: auto; height: 300px; }
+        .glass { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(10px); border: 1px solid rgba(226, 232, 240, 0.8); }
+        .tab-active { color: #2563eb; border-bottom: 2px solid #2563eb; font-weight: 700; }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <!-- HEADER NAVIGATION -->
+    <nav class="sticky top-0 z-50 glass border-b shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 h-20 flex justify-between items-center">
+            <div class="flex items-center space-x-2 cursor-pointer" onclick="showSection('home')">
+                <div class="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center text-white font-black">S</div>
+                <h1 class="text-2xl font-extrabold tracking-tighter">Siak<span class="text-blue-600">Trans</span></h1>
+            </div>
+            
+            <div class="hidden md:flex space-x-8 text-sm font-semibold uppercase tracking-wider text-slate-500">
+                <button onclick="showSection('home')" class="hover:text-blue-600 transition" id="nav-home">Ikhtisar</button>
+                <button onclick="showSection('travel')" class="hover:text-blue-600 transition" id="nav-travel">Travel</button>
+                <button onclick="showSection('rental')" class="hover:text-blue-600 transition" id="nav-rental">Rental</button>
+            </div>
+
+            <div id="auth-buttons">
+                <button onclick="showSection('auth')" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-full text-xs font-bold shadow-lg transition transform active:scale-95">
+                    MASUK / DAFTAR
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 py-8">
+
+        <!-- SECTION: HOME / REPORT -->
+        <section id="sec-home" class="content-section animate-in">
+            <div class="mb-10">
+                <h2 class="text-3xl font-extrabold mb-2">Analisis Transportasi Siak</h2>
+                <p class="text-slate-500 max-w-2xl text-sm leading-relaxed">Selamat datang di SiakTrans. Bagian ini menyajikan data analitis terkini untuk membantu Anda memahami tren biaya perjalanan dan distribusi armada kami di lapangan.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
+                <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm">
+                    <h3 class="text-sm font-bold text-slate-400 uppercase mb-6">Tarif Travel (Rata-rata)</h3>
+                    <div class="chart-container">
+                        <canvas id="chartPrice"></canvas>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm">
+                    <h3 class="text-sm font-bold text-slate-400 uppercase mb-6">Status Ketersediaan Armada</h3>
+                    <div class="chart-container">
+                        <canvas id="chartStock"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="p-6 bg-blue-50 rounded-2xl border border-blue-100 text-center">
+                    <div class="text-2xl font-black text-blue-700">120+</div>
+                    <div class="text-[10px] font-bold text-blue-400 uppercase tracking-widest">Driver Terverifikasi</div>
+                </div>
+                <div class="p-6 bg-slate-50 rounded-2xl border border-slate-100 text-center">
+                    <div class="text-2xl font-black text-slate-700">2.5k</div>
+                    <div class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">User Terdaftar</div>
+                </div>
+                <div class="p-6 bg-emerald-50 rounded-2xl border border-emerald-100 text-center">
+                    <div class="text-2xl font-black text-emerald-700">6</div>
+                    <div class="text-[10px] font-bold text-emerald-400 uppercase tracking-widest">Rute Utama</div>
+                </div>
+                <div class="p-6 bg-amber-50 rounded-2xl border border-amber-100 text-center">
+                    <div class="text-2xl font-black text-amber-700">4.9</div>
+                    <div class="text-[10px] font-bold text-amber-400 uppercase tracking-widest">Rating Layanan</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: TRAVEL ROUTES -->
+        <section id="sec-travel" class="content-section hidden">
+            <div class="mb-8">
+                <h2 class="text-3xl font-extrabold mb-2">Pilih Rute Perjalanan</h2>
+                <p class="text-slate-500 text-sm">Layanan antar jemput alamat untuk rute Siak, Pekanbaru, dan sekitarnya.</p>
+            </div>
+
+            <div id="route-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Data dari DB akan masuk ke sini -->
+            </div>
+        </section>
+
+        <!-- SECTION: RENTAL CARS -->
+        <section id="sec-rental" class="content-section hidden">
+            <div class="mb-8">
+                <h2 class="text-3xl font-extrabold mb-2">Sewa Mobil Siak</h2>
+                <p class="text-slate-500 text-sm">Pilihan mobil terbaik dengan opsi Lepas Kunci atau Dengan Supir.</p>
+            </div>
+
+            <div id="car-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Data dari DB akan masuk ke sini -->
+            </div>
+        </section>
+
+        <!-- SECTION: AUTHENTICATION -->
+        <section id="sec-auth" class="content-section hidden">
+            <div class="max-w-md mx-auto bg-white p-8 rounded-3xl border border-slate-200 shadow-xl">
+                <div class="flex mb-8 bg-slate-50 p-1 rounded-2xl">
+                    <button onclick="toggleAuthMode('login')" id="btn-login-mode" class="flex-1 py-3 text-xs font-bold rounded-xl bg-white shadow-sm text-blue-600 transition-all">MASUK</button>
+                    <button onclick="toggleAuthMode('signup')" id="btn-signup-mode" class="flex-1 py-3 text-xs font-bold rounded-xl text-slate-400 transition-all">DAFTAR</button>
+                </div>
+
+                <div id="signup-type" class="hidden mb-6 flex space-x-2">
+                    <button onclick="setRole('customer')" id="role-cust" class="flex-1 py-2 text-[10px] font-black rounded-lg border-2 border-blue-600 bg-blue-50 text-blue-600">PENUMPANG</button>
+                    <button onclick="setRole('driver')" id="role-driv" class="flex-1 py-2 text-[10px] font-black rounded-lg border-2 border-slate-200 text-slate-400">MITRA DRIVER</button>
+                </div>
+
+                <form id="auth-form" class="space-y-4">
+                    <div id="name-field" class="hidden">
+                        <label class="text-[10px] font-bold text-slate-400 uppercase ml-1">Nama Lengkap</label>
+                        <input type="text" id="auth-name" placeholder="Andi Kurniawan" class="w-full px-4 py-3 rounded-xl bg-slate-50 border-none text-sm">
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-bold text-slate-400 uppercase ml-1">Email</label>
+                        <input type="email" id="auth-email" placeholder="contoh@email.com" class="w-full px-4 py-3 rounded-xl bg-slate-50 border-none text-sm">
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-bold text-slate-400 uppercase ml-1">Password</label>
+                        <input type="password" id="auth-password" placeholder="••••••••" class="w-full px-4 py-3 rounded-xl bg-slate-50 border-none text-sm">
+                    </div>
+                    
+                    <div id="driver-fields" class="hidden space-y-4 animate-in">
+                        <div class="p-3 bg-amber-50 border border-amber-100 rounded-xl text-[10px] text-amber-700 font-bold italic">
+                            * Khusus mitra driver, kami akan memverifikasi dokumen Anda secara manual.
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-bold text-slate-400 uppercase ml-1">Jenis Kendaraan</label>
+                            <input type="text" id="auth-car" placeholder="Contoh: Innova 2021" class="w-full px-4 py-3 rounded-xl bg-slate-50 border-none text-sm">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-4 bg-blue-600 text-white rounded-2xl text-xs font-black shadow-lg hover:bg-blue-700 transition transform active:scale-95">
+                        KONFIRMASI
+                    </button>
+                </form>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // --- KONFIGURASI DATABASE (GANTI DENGAN PUNYA ANDA NANTI) ---
+        // Langkah pendaftaran Supabase dijelaskan di file .md
+        const SUPABASE_URL = 'https://YOUR_PROJECT_URL.supabase.co';
+        const SUPABASE_KEY = 'YOUR_ANON_KEY';
+        const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        // --- STATE MANAGEMENT ---
+        let authMode = 'login';
+        let userRole = 'customer';
+
+        function showSection(id) {
+            document.querySelectorAll('.content-section').forEach(s => s.classList.add('hidden'));
+            document.getElementById('sec-' + id).classList.remove('hidden');
+            
+            document.querySelectorAll('nav button').forEach(b => b.classList.remove('tab-active'));
+            const navBtn = document.getElementById('nav-' + id);
+            if(navBtn) navBtn.classList.add('tab-active');
+
+            if(id === 'home') initCharts();
+            if(id === 'travel') loadTravelData();
+            if(id === 'rental') loadRentalData();
+        }
+
+        function toggleAuthMode(mode) {
+            authMode = mode;
+            const isLogin = mode === 'login';
+            document.getElementById('btn-login-mode').className = isLogin ? 'flex-1 py-3 text-xs font-bold rounded-xl bg-white shadow-sm text-blue-600' : 'flex-1 py-3 text-xs font-bold rounded-xl text-slate-400';
+            document.getElementById('btn-signup-mode').className = !isLogin ? 'flex-1 py-3 text-xs font-bold rounded-xl bg-white shadow-sm text-blue-600' : 'flex-1 py-3 text-xs font-bold rounded-xl text-slate-400';
+            
+            document.getElementById('name-field').classList.toggle('hidden', isLogin);
+            document.getElementById('signup-type').classList.toggle('hidden', isLogin);
+            if(isLogin) document.getElementById('driver-fields').classList.add('hidden');
+        }
+
+        function setRole(role) {
+            userRole = role;
+            document.getElementById('role-cust').className = role === 'customer' ? 'flex-1 py-2 text-[10px] font-black rounded-lg border-2 border-blue-600 bg-blue-50 text-blue-600' : 'flex-1 py-2 text-[10px] font-black rounded-lg border-2 border-slate-200 text-slate-400';
+            document.getElementById('role-driv').className = role === 'driver' ? 'flex-1 py-2 text-[10px] font-black rounded-lg border-2 border-blue-600 bg-blue-50 text-blue-600' : 'flex-1 py-2 text-[10px] font-black rounded-lg border-2 border-slate-200 text-slate-400';
+            document.getElementById('driver-fields').classList.toggle('hidden', role !== 'driver');
+        }
+
+        // --- MOCK DATA (GANTI DENGAN supabase.from('table').select()) ---
+        function loadTravelData() {
+            const routes = [
+                { id: 1, name: 'Siak ➔ Pekanbaru', price: 80000, time: 'Setiap 2 Jam' },
+                { id: 2, name: 'Bungaraya ➔ Pekanbaru', price: 90000, time: 'Pagi & Siang' },
+                { id: 3, name: 'Siak ➔ Padang', price: 250000, time: 'Malam 20:00' }
+            ];
+            const grid = document.getElementById('route-grid');
+            grid.innerHTML = routes.map(r => `
+                <div class="bg-white p-6 rounded-3xl border border-slate-100 hover:border-blue-300 transition-all group">
+                    <div class="text-xs font-black text-blue-600 uppercase mb-2">Travel Reguler</div>
+                    <div class="text-lg font-bold mb-4">${r.name}</div>
+                    <div class="flex justify-between items-end border-t pt-4">
+                        <div>
+                            <div class="text-[10px] text-slate-400 font-bold uppercase">Mulai Dari</div>
+                            <div class="text-xl font-black">Rp ${r.price.toLocaleString('id-ID')}</div>
+                        </div>
+                        <button class="bg-slate-900 text-white px-4 py-2 rounded-xl text-[10px] font-bold">PESAN</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function loadRentalData() {
+            const cars = [
+                { name: 'Avanza New', price: 300000, type: 'Lepas Kunci' },
+                { name: 'Innova Reborn', price: 650000, type: 'Dgn Supir' }
+            ];
+            const grid = document.getElementById('car-grid');
+            grid.innerHTML = cars.map(c => `
+                <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm">
+                    <div class="text-xl font-black mb-1">${c.name}</div>
+                    <div class="text-[10px] font-bold text-slate-400 uppercase mb-6">${c.type}</div>
+                    <div class="text-2xl font-black text-blue-600 mb-6">Rp ${c.price.toLocaleString('id-ID')}<span class="text-xs text-slate-400 font-normal">/hari</span></div>
+                    <button class="w-full py-3 bg-slate-100 text-slate-800 rounded-xl text-[10px] font-bold hover:bg-blue-600 hover:text-white transition">CEK UNIT</button>
+                </div>
+            `).join('');
+        }
+
+        // --- CHARTS ---
+        function initCharts() {
+            const ctxP = document.getElementById('chartPrice').getContext('2d');
+            new Chart(ctxP, {
+                type: 'bar',
+                data: {
+                    labels: ['PKU', 'BGA', 'PRW', 'LBD', 'PDG'],
+                    datasets: [{ data: [80, 90, 40, 50, 250], backgroundColor: '#3b82f6', borderRadius: 8 }]
+                },
+                options: { maintainAspectRatio: false, plugins: { legend: { display: false } } }
+            });
+
+            const ctxS = document.getElementById('chartStock').getContext('2d');
+            new Chart(ctxS, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Tersedia', 'Sedang Jalan', 'Maintenance'],
+                    datasets: [{ data: [65, 25, 10], backgroundColor: ['#10b981', '#3b82f6', '#f59e0b'], borderWidth: 0 }]
+                },
+                options: { maintainAspectRatio: false, cutout: '70%' }
+            });
+        }
+
+        window.onload = () => showSection('home');
+    </script>
+</body>
+</html>
